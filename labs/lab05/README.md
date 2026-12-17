@@ -4,10 +4,10 @@
 
 ## Встановлення
 
-Виконуйте команди з кореня репозиторію. У Windows відкрийте PowerShell.
+Відкрийте в терміналі корінь проєкту, де поруч лежать `requirements.txt`, `labs` і `shared`. Для нового середовища використайте Python 3.12 або новіший. Якщо в запрошенні PowerShell уже видно `(.venv)`, перейдіть одразу до команди встановлення пакетів.
 
 ```powershell
-py -3.12 -m venv .venv
+py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
@@ -15,12 +15,12 @@ python -m pip install -r requirements.txt
 У Linux або macOS активуйте середовище в терміналі.
 
 ```bash
-python3.12 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Роботу перевірено з Python 3.12.16, beautifulsoup4 4.15.0, pandas 2.2.3, NumPy 2.3.5, SciPy 1.17.0, pytest 9.2.0 і Ruff 0.16.7. Версії пакетів зафіксовано у спільному [requirements.txt](../../requirements.txt).
+Перший комплект результатів отримано з Python 3.12.16 і pandas 2.2.3. Для Python 3.14 pip автоматично вибирає pandas 2.3.3. Інші залежності лабораторної — beautifulsoup4 4.15.0, NumPy 2.3.5, SciPy 1.17.0, pytest 9.2.0 і Ruff 0.16.7. Версії зафіксовано у спільному [requirements.txt](../../requirements.txt).
 
 ## Запуск
 
