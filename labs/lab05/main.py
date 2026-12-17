@@ -88,7 +88,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         run(args.input_dir, args.output_dir)
     except (OSError, ValueError) as exc:
-        print(f"Помилка: {exc}", file=sys.stderr)
+        if isinstance(exc, OSError) and exc.filename is not None and exc.strerror:
+            message = f"{exc.strerror}: {exc.filename}"
+        else:
+            message = str(exc)
+        print(f"Помилка: {message}", file=sys.stderr)
         return 1
     print(f"Збережено 4 файли в {args.output_dir}")
     return 0
