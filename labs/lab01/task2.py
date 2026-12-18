@@ -93,11 +93,7 @@ def main():
         for resource_name, resource_level in resources:
             result, reason = check_access(username, resource_level)
 
-            print(
-                f"user={username} "
-                f"resource={resource_name} "
-                f"-> {result} ({reason})"
-            )
+            print(f"user={username} resource={resource_name} -> {result} ({reason})")
 
 
 if __name__ == "__main__":

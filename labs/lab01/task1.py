@@ -2,11 +2,6 @@ import random
 
 from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
 
-print(STUDENT_NAME)
-print(GROUP_NAME)
-print(VARIANT_NUMBER)
-
-
 passwords = [
     "InfoS3c@2023",
     "simple123",
@@ -19,7 +14,7 @@ passwords = [
     "Pr0t3ct@Data",
     "default",
     "glitcher",
-    "Gl1tcher"
+    "Gl1tcher",
 ]
 
 criteria = {
@@ -39,13 +34,15 @@ forbidden_passwords = {
 }
 
 
-indices = random.sample(range(len(passwords)), 3)
-duplicates = []
+def add_duplicates():
+    """Додає в кінець списку копії трьох випадкових паролів."""
+    indices = random.sample(range(len(passwords)), 3)
+    duplicates = []
 
-for index in indices:
-    duplicates.append(passwords[index])
+    for index in indices:
+        duplicates.append(passwords[index])
 
-passwords.extend(duplicates)
+    passwords.extend(duplicates)
 
 
 def has_digit(password):
@@ -120,7 +117,6 @@ def is_strong(password):
         and has_digit(password)
         and has_upper(password)
         and has_special(password)
-        and len(password) <= criteria["min_length"] + 4
     )
 
 
@@ -133,7 +129,7 @@ def is_very_strong(password):
         and has_digit(password)
         and has_upper(password)
         and has_special(password)
-        and len(password) > criteria["min_length"] + 4
+        and len(password) >= criteria["min_length"] + 4
         and passwords.count(password) == 1
     )
 
@@ -154,6 +150,24 @@ def get_password_level(password):
     return "Forbidden"
 
 
-for password in passwords:
-    level = get_password_level(password)
-    print(password, "->", level)
+def main():
+    print(STUDENT_NAME)
+    print(GROUP_NAME)
+    print(VARIANT_NUMBER)
+
+    add_duplicates()
+
+    print(f"\n{'Password':<18}{'Length':<8}{'Count':<7}Level")
+    for password in passwords:
+        level = get_password_level(password)
+        count = passwords.count(password)
+        print(f"{password:<18}{len(password):<8}{count:<7}{level}")
+
+    print("\nPassword by level:")
+    for level in ["Very strong", "Strong", "Medium", "Weak", "Forbidden"]:
+        found = [p for p in passwords if get_password_level(p) == level]
+        print(f"{level}: {', '.join(found)}")
+
+
+if __name__ == "__main__":
+    main()

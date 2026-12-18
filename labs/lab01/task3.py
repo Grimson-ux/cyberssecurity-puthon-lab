@@ -2,6 +2,7 @@ import csv
 import hashlib
 import json
 from datetime import datetime
+from functools import wraps
 from pathlib import Path
 
 from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
@@ -9,7 +10,7 @@ from shared.student import GROUP_NAME, STUDENT_NAME, VARIANT_NUMBER
 MIN_PASSWORD_LENGTH = 9
 SALT = str(VARIANT_NUMBER).zfill(5)
 
-DATA_DIR = Path("labs/lab01/data")
+DATA_DIR = Path(__file__).resolve().parent / "data"
 USERS_FILE = DATA_DIR / "users.csv"
 LOG_FILE = DATA_DIR / "log.json"
 
@@ -44,14 +45,10 @@ def create_users(users_list):
     with USERS_FILE.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
 
-
         for username, password in users_list:
             user = create_user(username, password)
-            
+
             writer.writerow(user)
-           
-            
-            
 
 
 def load_users():
@@ -66,39 +63,47 @@ def load_users():
     return users_db
 
 
+def write_log(event):
+    logs = []
+
+    if LOG_FILE.exists():
+        try:
+            with LOG_FILE.open("r", encoding="utf-8") as file:
+                logs = json.load(file)
+        except json.JSONDecodeError:
+            logs = []
+
+    logs.append(event)
+
+    with LOG_FILE.open("w", encoding="utf-8") as file:
+        json.dump(logs, file, ensure_ascii=False, indent=4)
+
+
 def log_event(function):
-    def wrapper(*args, **kwargs):
-        result = function(*args, **kwargs)
+    """Записує кожну спробу входу в log.json, але без пароля."""
 
-        event = {
-            "event": "login",
-            "user": args[0] if args else "unknown",
-            "result": result,
-            "timestamp": datetime.now().isoformat(),
-            "args": list(args),
-            "kwargs": kwargs,
-        }
+    @wraps(function)
+    def wrapper(username, password):
+        result = "failure"
 
-        logs = []
-
-        if LOG_FILE.exists():
-            try:
-                with LOG_FILE.open("r", encoding="utf-8") as file:
-                    logs = json.load(file)
-            except json.JSONDecodeError:
-                logs = []
-
-        logs.append(event)
-
-        with LOG_FILE.open("w", encoding="utf-8") as file:
-            json.dump(
-                logs,
-                file,
-                ensure_ascii=False,
-                indent=4,
+        try:
+            success = function(username, password)
+            if success:
+                result = "success"
+            return success
+        finally:
+            write_log(
+                {
+                    "event": "login",
+                    "user": username,
+                    "result": result,
+                    "timestamp": datetime.now()
+                    .astimezone()
+                    .strftime("%Y-%m-%d %H:%M:%S"),
+                    "args": [username, "***"],
+                    "kwargs": {},
+                }
             )
-
-        return result
 
     return wrapper
 
@@ -136,7 +141,6 @@ def main():
         ("malware_analyst", "Malware#2026"),
         ("soc_analyst", "SocTeam#2026"),
         ("pentest_user", "Pentest#2026"),
-        ("","111111"),
     )
 
     try:
@@ -165,6 +169,9 @@ def main():
             "unknown_user:",
             login("unknown_user", "Password123"),
         )
+
+        print("\nShort password test:")
+        create_user("short_user", "111111")
 
     except FileNotFoundError as error:
         print("File not found:", error)

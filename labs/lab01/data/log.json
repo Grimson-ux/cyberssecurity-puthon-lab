@@ -196,5 +196,38 @@
             "Password123"
         ],
         "kwargs": {}
+    },
+    {
+        "event": "login",
+        "user": "red_team_lead",
+        "result": "success",
+        "timestamp": "2026-12-18 13:37:22",
+        "args": [
+            "red_team_lead",
+            "***"
+        ],
+        "kwargs": {}
+    },
+    {
+        "event": "login",
+        "user": "student_intern",
+        "result": "failure",
+        "timestamp": "2026-12-18 13:37:22",
+        "args": [
+            "student_intern",
+            "***"
+        ],
+        "kwargs": {}
+    },
+    {
+        "event": "login",
+        "user": "unknown_user",
+        "result": "failure",
+        "timestamp": "2026-12-18 13:37:22",
+        "args": [
+            "unknown_user",
+            "***"
+        ],
+        "kwargs": {}
     }
 ]
